@@ -34,7 +34,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  UPSTREAM_REPO: "robert-flo/pj-domina-rf-shared_dir"
+  UPSTREAM_REPO: "haku-os/aur-shared_dir"
 
 jobs:
   update:

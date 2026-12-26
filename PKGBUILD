@@ -3,7 +3,7 @@ pkgver=0.3.2
 pkgrel=1
 pkgdesc='Create a group-shared directory with ACL and systemd permission monitoring'
 arch=('any')
-url='https://github.com/robert-flo/pj-domina-rf-shared_dir'
+url='https://github.com/haku-os/aur-shared_dir'
 license=('MIT')
 options=('!debug')
 depends=('acl' 'inotify-tools' 'sudo')
@@ -12,12 +12,12 @@ source=(
   "${pkgname}"
 )
 sha256sums=(
-  'e0164524303d544829e7dab0d57baeaaa4455aa60543ab1da7dfdcdce9d295e5'
+  'ebfca8930da8ed30c16f8267313f8fd9b8489f5f08788d0503cbfdb218defcbe'
   '2c949232dd9bf8a4a0b43e56af15039565d47f1a07184ad9d8b5896a24e4940d'
 )
 
 package() {
-  local source_dir="${srcdir}/pj-domina-rf-${pkgname}-${pkgver}"
+  local source_dir="${srcdir}/aur-${pkgname}-${pkgver}"
   local payload_dir="${pkgdir}/opt/${pkgname}"
 
   install -d "${payload_dir}"

@@ -9,7 +9,7 @@
 #   1. SHARED_DIR_SRC      path to an upstream git checkout (tarball is
 #                          rebuilt with git archive and its SHA-256 must
 #                          match the checksum pinned in PKGBUILD)
-#   2. ../pj-domina-rf-shared_dir   sibling checkout, same rules
+#   2. ../aur-shared_dir           sibling checkout, same rules
 #   3. SHARED_DIR_TARBALL  path to a ready-made release tarball
 #   4. the PKGBUILD source URL (works once the upstream repo is public)
 # With no source at all the test SKIPs with exit 0.
@@ -21,7 +21,7 @@ readonly SCRIPT_DIR
 PACKAGE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 readonly PACKAGE_DIR
 readonly PKGBUILD_PATH="$PACKAGE_DIR/PKGBUILD"
-readonly UPSTREAM_REPO="robert-flo/pj-domina-rf-shared_dir"
+readonly UPSTREAM_REPO="haku-os/aur-shared_dir"
 
 die() {
   printf 'FAIL: %s\n' "$1" >&2
@@ -42,7 +42,7 @@ read_archive_checksum() {
 
 pkgver="$(read_pkgver)"
 readonly pkgver
-archive_prefix="pj-domina-rf-shared_dir-${pkgver}/"
+archive_prefix="aur-shared_dir-${pkgver}/"
 readonly archive_prefix
 
 tmp_dir="$(mktemp -d)"
@@ -55,8 +55,8 @@ resolve_source_dir() {
     printf '%s\n' "$SHARED_DIR_SRC"
     return 0
   fi
-  if [[ -d "$PACKAGE_DIR/../pj-domina-rf-shared_dir" ]]; then
-    printf '%s\n' "$PACKAGE_DIR/../pj-domina-rf-shared_dir"
+  if [[ -d "$PACKAGE_DIR/../aur-shared_dir" ]]; then
+    printf '%s\n' "$PACKAGE_DIR/../aur-shared_dir"
     return 0
   fi
   return 1
