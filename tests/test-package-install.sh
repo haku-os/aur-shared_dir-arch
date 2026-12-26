@@ -62,16 +62,29 @@ resolve_source_dir() {
   return 1
 }
 
+verify_tarball_checksum() {
+  local tarball=$1
+  local checksum
+  checksum="$(sha256sum "$tarball" | awk '{print $1}')"
+  [[ $checksum == "$(read_archive_checksum)" ]] ||
+    die "tarball checksum $checksum does not match the one pinned in PKGBUILD"
+}
+
+assert_mode() {
+  local path=$1 expected_mode=$2 label=$3
+  local actual_mode
+  actual_mode="$(stat -c '%a' "$path" 2>/dev/null || echo ausente)"
+  [[ $actual_mode == "$expected_mode" ]] ||
+    die "$label no quedó instalado con $expected_mode (está: $actual_mode)"
+}
+
 # Reproduce the byte-exact GitHub web tarball from a git checkout.
 build_tarball_from_checkout() {
   local checkout=$1
   local tarball=$2
   git -C "$checkout" archive --format=tar \
     --prefix="$archive_prefix" "v${pkgver}" | gzip -n -6 >"$tarball"
-  local checksum
-  checksum="$(sha256sum "$tarball" | awk '{print $1}')"
-  [[ $checksum == "$(read_archive_checksum)" ]] ||
-    die "tarball checksum $checksum does not match the one pinned in PKGBUILD"
+  verify_tarball_checksum "$tarball"
 }
 
 # A plain source tree (no .git): tar it under the expected prefix. The
@@ -96,10 +109,7 @@ main() {
     fi
   elif [[ -n ${SHARED_DIR_TARBALL:-} ]]; then
     tarball="$SHARED_DIR_TARBALL"
-    local checksum
-    checksum="$(sha256sum "$tarball" | awk '{print $1}')"
-    [[ $checksum == "$(read_archive_checksum)" ]] ||
-      die "tarball checksum $checksum does not match the one pinned in PKGBUILD"
+    verify_tarball_checksum "$tarball"
   else
     tarball="$tmp_dir/source.tar.gz"
     if ! curl --fail --location --silent --show-error \
@@ -109,7 +119,10 @@ main() {
         "$UPSTREAM_REPO" "$pkgver"
       exit 0
     fi
+    verify_tarball_checksum "$tarball"
   fi
+
+  [[ $pkgver != '0.3.0' ]] || die "el paquete sigue anclado a v0.3.0; debe empaquetar el release nuevo"
 
   mkdir -p "$src_dir"
   tar -C "$src_dir" -xzf "$tarball"
@@ -122,19 +135,55 @@ main() {
   # Todo .sh de helper/ y scripts/ debe estar instalado, ejecutable y 755.
   local rel
   while IFS= read -r rel; do
-    expected="$pkg_dir/opt/shared_dir/$rel"
-    installed_mode="$(stat -c '%a' "$expected" 2>/dev/null || echo ausente)"
-    if [[ $installed_mode != 755 ]]; then
-      die "helper/scripts: $rel no quedó instalado con 755 (está: $installed_mode)"
-    fi
+    assert_mode "$pkg_dir/opt/shared_dir/$rel" 755 "helper/scripts: $rel"
   done < <(cd "$src_dir/$archive_prefix" && find helper scripts -name '*.sh' | sort)
 
-  # La sonda que atrapa este bug: el script corre desde el pkgdir.
-  if ! "$pkg_dir/opt/shared_dir/shared_dir" --help >/dev/null 2>&1; then
+  # La sonda que atrapa este bug: el script corre desde el pkgdir y expone el producto nuevo.
+  local help_out
+  if ! help_out="$("$pkg_dir/opt/shared_dir/shared_dir" --help 2>&1)"; then
     die "shared_dir --help no corre desde el pkgdir (¿falta helper/ o scripts/?)"
   fi
+  grep -Fq -- '--slice' <<< "$help_out" ||
+    die "shared_dir --help no expone --slice (release viejo empaquetado: v${pkgver})"
 
-  printf 'ok package() instaló el payload completo; shared_dir --help corre desde /opt/shared_dir\n'
+  # Reparación continua: script de reparación, 6 watchers, 6 services y 6 timers.
+  local fix_bin="$pkg_dir/usr/bin/fix_shared_dir_perms.sh"
+  assert_mode "$fix_bin" 755 "/usr/bin/fix_shared_dir_perms.sh"
+  bash -n "$fix_bin" || die "/usr/bin/fix_shared_dir_perms.sh tiene error de sintaxis"
+
+  local -a monitored_units=(
+    android-projects-perms
+    android-sdk-perms
+    z-drive-perms
+    z-home-repos-perms
+    z-perms
+    zt-perms
+  )
+  local unit watcher service timer suffix
+  for unit in "${monitored_units[@]}"; do
+    watcher="$pkg_dir/usr/bin/${unit}_watcher.sh"
+    assert_mode "$watcher" 755 "watcher /usr/bin/${unit}_watcher.sh"
+    bash -n "$watcher" || die "watcher ${unit}_watcher.sh tiene error de sintaxis"
+    grep -Fxq 'FIX_SCRIPT="/usr/bin/fix_shared_dir_perms.sh"' "$watcher" ||
+      die "watcher ${unit}_watcher.sh no apunta a /usr/bin/fix_shared_dir_perms.sh"
+
+    service="$pkg_dir/usr/lib/systemd/system/${unit}.service"
+    assert_mode "$service" 644 "unidad /usr/lib/systemd/system/${unit}.service"
+    grep -Fxq "ExecStart=/usr/bin/${unit}_watcher.sh" "$service" ||
+      die "unidad ${unit}.service no apunta a ExecStart=/usr/bin/${unit}_watcher.sh"
+
+    timer="$pkg_dir/usr/lib/systemd/system/${unit}.timer"
+    assert_mode "$timer" 644 "timer /usr/lib/systemd/system/${unit}.timer"
+    grep -Fxq '[Timer]' "$timer" ||
+      die "timer ${unit}.timer no contiene sección [Timer]"
+
+    for suffix in service timer; do
+      assert_mode "$pkg_dir/opt/shared_dir/systemd/${unit}.${suffix}" 644 \
+        "payload /opt/shared_dir/systemd/${unit}.${suffix}"
+    done
+  done
+
+  printf 'ok package() instaló v%s, payload completo, script de reparación, watchers, timers y unidades\n' "$pkgver"
 }
 
 main

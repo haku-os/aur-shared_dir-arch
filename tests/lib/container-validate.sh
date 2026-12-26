@@ -67,10 +67,20 @@ phase_verify_package_and_product() {
   printf '==> [container 5/5] Verifying package files and running shared_dir e2e\n'
 
   test -x /usr/bin/shared_dir
+  test -x /usr/bin/fix_shared_dir_perms.sh
   test -x /opt/shared_dir/shared_dir
   test -f /usr/share/licenses/shared_dir/LICENSE
   grep -Fq 'exec sudo -- /opt/shared_dir/shared_dir' /usr/bin/shared_dir
   pacman -Q sudo > /dev/null
+
+  local unit
+  for unit in android-projects-perms android-sdk-perms z-drive-perms z-home-repos-perms z-perms zt-perms; do
+    test -x "/usr/bin/${unit}_watcher.sh"
+    grep -Fxq 'FIX_SCRIPT="/usr/bin/fix_shared_dir_perms.sh"' "/usr/bin/${unit}_watcher.sh"
+    test -f "/usr/lib/systemd/system/${unit}.service"
+    grep -Fxq "ExecStart=/usr/bin/${unit}_watcher.sh" "/usr/lib/systemd/system/${unit}.service"
+    test -f "/usr/lib/systemd/system/${unit}.timer"
+  done
 
   test -f "$desktop_file"
   grep -Fxq '[Desktop Entry]' "$desktop_file"
