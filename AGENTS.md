@@ -8,7 +8,7 @@ dependencia: la plantilla genera el Makefile, `pa`, `.gitignore`, los scripts
 `README.md`, `AGENTS.md` y el launcher `shared_dir` que `package()` instala en `/usr/bin`.
 
 Fuente del paquete: robert-flo/pj-domina-rf-shared_dir, anclada a su último tag estable
-vN.N (hoy v0.3.0). El contenido previo a la estandarización vive en la rama `legacy`
+vN.N (hoy v0.3.2). El contenido previo a la estandarización vive en la rama `legacy`
 (solo lectura).
 
 Comandos del hijo:
