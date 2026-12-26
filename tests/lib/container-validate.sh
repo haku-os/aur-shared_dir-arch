@@ -69,6 +69,14 @@ phase_verify_package_and_product() {
   test -x /usr/bin/shared_dir
   test -x /usr/bin/fix_shared_dir_perms.sh
   test -x /opt/shared_dir/shared_dir
+  test -d /opt/shared_dir/assets
+  local wrapper
+  for wrapper in nvim rvim cvim 2kvim craftvim; do
+    test -x "/opt/shared_dir/assets/nvim-wrappers/${wrapper}"
+  done
+  test -f /opt/shared_dir/assets/android/10-android.conf
+  test -f /opt/shared_dir/assets/android/android.sh
+  test -f /opt/shared_dir/assets/android/android.fish
   test -f /usr/share/licenses/shared_dir/LICENSE
   grep -Fq 'exec sudo -- /opt/shared_dir/shared_dir' /usr/bin/shared_dir
   pacman -Q sudo > /dev/null

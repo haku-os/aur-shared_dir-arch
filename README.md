@@ -14,7 +14,7 @@ requests `sudo` when needed, then execs the private payload under
 | --- | --- |
 | `pkgname` | `shared_dir` |
 | Upstream | https://github.com/haku-os/aur-shared_dir |
-| Pinned release | `v0.3.2` |
+| Pinned release | `v0.3.3` |
 | Payload | `/opt/shared_dir/shared_dir` |
 | Launcher | `/usr/bin/shared_dir` |
 | Runtime depends | `acl`, `inotify-tools`, `sudo` |
