@@ -1,7 +1,7 @@
-# pj-domina-rf-shared_dir-arch
+# aur-shared_dir-arch
 
 Arch packaging repository for
-[`shared_dir`](https://github.com/robert-flo/pj-domina-rf-shared_dir).
+[`shared_dir`](https://github.com/haku-os/aur-shared_dir).
 
 This checkout is the packaging surface only. The product lives in the upstream
 source repository. The local `shared_dir` file is the `/usr/bin` launcher: it
@@ -13,7 +13,7 @@ requests `sudo` when needed, then execs the private payload under
 | Field | Value |
 | --- | --- |
 | `pkgname` | `shared_dir` |
-| Upstream | https://github.com/robert-flo/pj-domina-rf-shared_dir |
+| Upstream | https://github.com/haku-os/aur-shared_dir |
 | Pinned release | `v0.3.2` |
 | Payload | `/opt/shared_dir/shared_dir` |
 | Launcher | `/usr/bin/shared_dir` |
