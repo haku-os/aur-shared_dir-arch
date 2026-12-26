@@ -1,5 +1,5 @@
 pkgname=shared_dir
-pkgver=0.3.5
+pkgver=0.3.6
 pkgrel=1
 pkgdesc='Create a group-shared directory with ACL and systemd permission monitoring'
 arch=('any')
@@ -12,7 +12,7 @@ source=(
   "${pkgname}"
 )
 sha256sums=(
-  '2ca8a9a81681ea968a489f2f8d3853fe2a8ed1afce4f94524a1a08817c86ae0c'
+  '451407e1272de617e6f78c696e8f3d9fcc3094bd4c31c0784a1749ae1436bd22'
   '2c949232dd9bf8a4a0b43e56af15039565d47f1a07184ad9d8b5896a24e4940d'
 )
 
