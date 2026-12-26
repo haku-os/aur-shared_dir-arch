@@ -1,5 +1,5 @@
 pkgname=shared_dir
-pkgver=0.3.2
+pkgver=0.3.3
 pkgrel=1
 pkgdesc='Create a group-shared directory with ACL and systemd permission monitoring'
 arch=('any')
@@ -12,7 +12,7 @@ source=(
   "${pkgname}"
 )
 sha256sums=(
-  'ebfca8930da8ed30c16f8267313f8fd9b8489f5f08788d0503cbfdb218defcbe'
+  '392c473e65e069b2b87f5ecefe92fa151070f3291910b3d92ed7cdc4213db2d3'
   '2c949232dd9bf8a4a0b43e56af15039565d47f1a07184ad9d8b5896a24e4940d'
 )
 
@@ -24,16 +24,20 @@ package() {
   install -Dm755 "${source_dir}/shared_dir" "${payload_dir}/shared_dir"
   # shared_dir hace source de helper/, scripts/ y systemd/ relativos a sí mismo:
   # sin ellos el binario instalado muere con "No such file or directory".
+  # --slice además copia assets/nvim-wrappers y assets/android desde SCRIPT_DIR.
   [[ -d "${source_dir}/helper" ]] || return 1
   [[ -d "${source_dir}/scripts" ]] || return 1
   [[ -d "${source_dir}/systemd" ]] || return 1
+  [[ -d "${source_dir}/assets" ]] || return 1
   while IFS= read -r -d '' rel; do
     local mode=644
     case ${rel} in
+      assets/nvim-wrappers/*) mode=755 ;;
+      assets/*) mode=644 ;;
       *.sh) mode=755 ;;
     esac
     install -Dm"${mode}" "${source_dir}/${rel}" "${payload_dir}/${rel}"
-  done < <(cd "${source_dir}" && find helper scripts systemd -type f -print0 | sort -z)
+  done < <(cd "${source_dir}" && find helper scripts systemd assets -type f -print0 | sort -z)
 
   # Reparación continua: script de reparación, watchers, services y timers.
   install -Dm755 "${source_dir}/scripts/fix_shared_dir_perms.sh" \

@@ -123,6 +123,7 @@ main() {
   fi
 
   [[ $pkgver != '0.3.0' ]] || die "el paquete sigue anclado a v0.3.0; debe empaquetar el release nuevo"
+  [[ $pkgver != '0.3.2' ]] || die "el paquete sigue anclado a v0.3.2; debe empaquetar v0.3.3"
 
   mkdir -p "$src_dir"
   tar -C "$src_dir" -xzf "$tarball"
@@ -145,6 +146,19 @@ main() {
   fi
   grep -Fq -- '--slice' <<< "$help_out" ||
     die "shared_dir --help no expone --slice (release viejo empaquetado: v${pkgver})"
+
+  # --slice copia wrappers y entorno Android desde $SCRIPT_DIR/assets/.
+  [[ -d "$pkg_dir/opt/shared_dir/assets" ]] ||
+    die "falta /opt/shared_dir/assets (--slice no puede entregar wrappers ni Android)"
+  local wrapper android_file
+  for wrapper in nvim rvim cvim 2kvim craftvim; do
+    assert_mode "$pkg_dir/opt/shared_dir/assets/nvim-wrappers/$wrapper" 755 \
+      "wrapper /opt/shared_dir/assets/nvim-wrappers/$wrapper"
+  done
+  for android_file in 10-android.conf android.sh android.fish; do
+    assert_mode "$pkg_dir/opt/shared_dir/assets/android/$android_file" 644 \
+      "asset /opt/shared_dir/assets/android/$android_file"
+  done
 
   # Reparación continua: script de reparación, 6 watchers, 6 services y 6 timers.
   local fix_bin="$pkg_dir/usr/bin/fix_shared_dir_perms.sh"
@@ -183,7 +197,7 @@ main() {
     done
   done
 
-  printf 'ok package() instaló v%s, payload completo, script de reparación, watchers, timers y unidades\n' "$pkgver"
+  printf 'ok package() instaló v%s, payload completo, assets de --slice, script de reparación, watchers, timers y unidades\n' "$pkgver"
 }
 
 main
