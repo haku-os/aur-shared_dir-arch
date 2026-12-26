@@ -1,6 +1,6 @@
 pkgbase = shared_dir
 	pkgdesc = Create a group-shared directory with ACL and systemd permission monitoring
-	pkgver = 0.3.3
+	pkgver = 0.3.4
 	pkgrel = 1
 	url = https://github.com/haku-os/aur-shared_dir
 	arch = any
@@ -9,9 +9,9 @@ pkgbase = shared_dir
 	depends = inotify-tools
 	depends = sudo
 	options = !debug
-	source = shared_dir-0.3.3.tar.gz::https://github.com/haku-os/aur-shared_dir/archive/refs/tags/v0.3.3.tar.gz
+	source = shared_dir-0.3.4.tar.gz::https://github.com/haku-os/aur-shared_dir/archive/refs/tags/v0.3.4.tar.gz
 	source = shared_dir
-	sha256sums = 392c473e65e069b2b87f5ecefe92fa151070f3291910b3d92ed7cdc4213db2d3
+	sha256sums = 5dddaa61b130f79db70f08db8e625a36db0066841413c61c4ac124fca3d528aa
 	sha256sums = 2c949232dd9bf8a4a0b43e56af15039565d47f1a07184ad9d8b5896a24e4940d
 
 pkgname = shared_dir
