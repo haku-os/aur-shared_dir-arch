@@ -1,9 +1,9 @@
 pkgname=shared_dir
 pkgver=0.3.7
-pkgrel=1
+pkgrel=2
 pkgdesc='Create a group-shared directory with ACL and systemd permission monitoring'
 arch=('any')
-url='https://github.com/haku-os/aur-shared_dir'
+url='https://github.com/robert-flo/aur-shared_dir'
 license=('MIT')
 options=('!debug')
 depends=('acl' 'inotify-tools' 'sudo')
